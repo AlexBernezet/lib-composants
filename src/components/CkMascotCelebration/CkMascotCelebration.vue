@@ -6,20 +6,26 @@ export interface CkMascotCelebrationProps {
   size?: number
   /** Joue l'animation au montage ; false = pose finale directe. */
   play?: boolean
-  /** Après l'animation, respiration très légère en boucle. */
+  /** Après l'animation, respiration très légère en boucle (variante jump). */
   loopIdle?: boolean
+  /**
+   * jump : la mascotte saute de joie (1,8 s).
+   * box : elle saute dans la boîte, fait coucou, puis la boîte se ferme (2,8 s).
+   */
+  variant?: 'jump' | 'box'
 }
 
 const props = withDefaults(defineProps<CkMascotCelebrationProps>(), {
   size: 120,
   play: true,
   loopIdle: false,
+  variant: 'jump',
 })
 
 const emit = defineEmits<{ done: [] }>()
 
-/** Durée totale de l'animation (doit rester alignée sur les keyframes ci-dessous). */
-const DURATION = 1800
+/** Durée totale de chaque variante (doit rester alignée sur les keyframes ci-dessous). */
+const DURATIONS = { jump: 1800, box: 2800 } as const
 
 const playing = ref(false)
 const finished = ref(false)
@@ -48,7 +54,7 @@ function replay() {
   }
   runId.value++
   playing.value = true
-  timer = setTimeout(finish, DURATION)
+  timer = setTimeout(finish, DURATIONS[props.variant])
 }
 
 // Rien côté serveur (SSG) : la pose finale est rendue, l'animation démarre au montage.
@@ -63,6 +69,15 @@ watch(
     if (play) replay()
   },
 )
+watch(
+  () => props.variant,
+  () => {
+    if (props.play) replay()
+  },
+)
+
+// Variante box : la mascotte est dessinée à mi-taille, la tête dépassant de la boîte.
+const BOX_MASCOT = 'translate(100 112) scale(0.5) translate(-100 -100)'
 
 onBeforeUnmount(() => clearTimeout(timer))
 
@@ -82,14 +97,20 @@ const crumbs = [
 <template>
   <span
     class="ck-mascot-celebration"
-    :class="{ 'is-playing': playing, 'is-idle': loopIdle && finished }"
+    :class="[`ck-mascot-celebration--${variant}`, { 'is-playing': playing, 'is-idle': loopIdle && finished && variant === 'jump' }]"
     :style="{ width: `${size}px`, height: `${size}px` }"
   >
     <!-- Décoratif : le message de confirmation porte l'information. -->
     <svg :key="runId" viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true" focusable="false">
-      <ellipse class="ck-mc__shadow" cx="100" cy="184" rx="34" ry="5" />
+      <ellipse v-if="variant === 'jump'" class="ck-mc__shadow" cx="100" cy="184" rx="34" ry="5" />
 
-      <g class="ck-mc__crumbs">
+      <!-- Variante box : intérieur de la boîte, derrière la mascotte -->
+      <g v-if="variant === 'box'" class="ck-mc__box">
+        <ellipse class="ck-mc__box-shadow" cx="100" cy="195" rx="56" ry="5" />
+        <rect class="ck-mc__box-inside" x="53" y="112" width="94" height="10" rx="2" />
+      </g>
+
+      <g v-if="variant === 'jump'" class="ck-mc__crumbs">
         <g v-for="(c, i) in crumbs" :key="i" class="ck-mc__crumb" :style="{ '--dx': `${c.x}px`, '--dy': `${c.y}px`, animationDelay: `${c.d}ms` }">
           <path v-if="c.chip" class="ck-mc__chip" d="M95.5 98 C96 94 103 93.5 105 97 C107 100.5 104.5 105 100 105 C96 105 94.5 101.5 95.5 98Z" />
           <circle v-else class="ck-mc__crumb-dot" cx="100" cy="100" :r="c.r" />
@@ -97,6 +118,7 @@ const crumbs = [
       </g>
 
       <g class="ck-mc__mascot">
+        <g :transform="variant === 'box' ? BOX_MASCOT : undefined">
         <g class="ck-mc__breathe">
           <!-- Jambes et bras derrière le corps -->
           <rect class="ck-mc__limb" x="81" y="146" width="14" height="30" rx="7" />
@@ -140,11 +162,26 @@ const crumbs = [
           <path class="ck-mc__mouth" d="M94 115 Q100 124 106 115 Z" />
           <path class="ck-mc__tongue" d="M97 119.5 Q100 117.5 103 119.5 Q100 121.5 97 119.5 Z" />
         </g>
+        </g>
       </g>
 
-      <g class="ck-mc__badge">
-        <circle class="ck-mc__badge-bg" cx="153" cy="153" r="17" />
-        <path class="ck-mc__check" d="M145.5 153.5 L150.8 158.5 L161 147.5" />
+      <!-- Variante box : face avant (cache le bas de la mascotte) et rabats -->
+      <g v-if="variant === 'box'" class="ck-mc__box">
+        <path class="ck-mc__box-front" d="M50 120 H150 L146 192 H54 Z" />
+        <rect class="ck-mc__box-label" x="80" y="142" width="40" height="26" rx="5" />
+        <circle class="ck-mc__box-cookie" cx="100" cy="155" r="7.5" />
+        <circle class="ck-mc__chip" cx="97.5" cy="152.5" r="1.6" />
+        <circle class="ck-mc__chip" cx="102.5" cy="154" r="1.4" />
+        <circle class="ck-mc__chip" cx="99" cy="158" r="1.5" />
+        <rect class="ck-mc__flap ck-mc__flap--left" x="50" y="115" width="50" height="9" rx="2.5" />
+        <rect class="ck-mc__flap ck-mc__flap--right" x="100" y="115" width="50" height="9" rx="2.5" />
+      </g>
+
+      <g :transform="variant === 'box' ? 'translate(-6 24)' : undefined">
+        <g class="ck-mc__badge">
+          <circle class="ck-mc__badge-bg" cx="153" cy="153" r="17" />
+          <path class="ck-mc__check" d="M145.5 153.5 L150.8 158.5 L161 147.5" />
+        </g>
       </g>
     </svg>
   </span>
@@ -250,6 +287,80 @@ const crumbs = [
   0%, 67% { opacity: 0; transform: scale(0); }
   80% { opacity: 1; transform: scale(1.18); }
   88%, 100% { opacity: 1; transform: scale(1); }
+}
+
+/* — Variante box : 2,8 s — saut dans la boîte, coucou, fermeture — */
+.ck-mc__box-shadow { fill: var(--ck-color-cocoa-900); opacity: 0.12; }
+.ck-mc__box-inside { fill: #6b4022; }
+.ck-mc__box-front { fill: #d9a96b; stroke: var(--_outline); stroke-width: 3.5; stroke-linejoin: round; }
+.ck-mc__box-label { fill: var(--ck-color-paper); stroke: var(--_outline); stroke-width: 2; }
+.ck-mc__box-cookie { fill: var(--_dough); stroke: var(--_outline); stroke-width: 1.6; }
+.ck-mc__flap { fill: #e6bb80; stroke: var(--_outline); stroke-width: 3; transform-box: fill-box; }
+.ck-mc__flap--left { transform-origin: 0% 50%; }
+.ck-mc__flap--right { transform-origin: 100% 50%; }
+.ck-mc__box { transform-box: fill-box; transform-origin: 50% 100%; }
+/* Pose finale : la mascotte est au fond de la boîte fermée. */
+.ck-mascot-celebration--box .ck-mc__mascot { transform: translate(0, 40px); }
+
+.ck-mascot-celebration--box.is-playing .ck-mc__mascot { animation: ck-mc-box-mascot 2.8s cubic-bezier(0.35, 0.6, 0.4, 1) both; }
+.ck-mascot-celebration--box.is-playing .ck-mc__box { animation: ck-mc-box-in 2.8s ease-out both; }
+.ck-mascot-celebration--box.is-playing .ck-mc__flap--left { animation: ck-mc-flap-left 2.8s ease-in-out both; }
+.ck-mascot-celebration--box.is-playing .ck-mc__flap--right { animation: ck-mc-flap-right 2.8s ease-in-out both; }
+.ck-mascot-celebration--box.is-playing .ck-mc__lid { animation: ck-mc-box-blink 2.8s linear both; }
+.ck-mascot-celebration--box.is-playing .ck-mc__arm--left { animation: none; }
+.ck-mascot-celebration--box.is-playing .ck-mc__arm--right { animation: ck-mc-wave 2.8s ease-in-out both; }
+.ck-mascot-celebration--box.is-playing .ck-mc__badge { animation: ck-mc-box-badge 2.8s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+
+/* 0–0,3 s la boîte apparaît, ouverte */
+@keyframes ck-mc-box-in {
+  0% { opacity: 0; transform: scale(0.6); }
+  7% { opacity: 1; transform: scale(1.05); }
+  11%, 100% { opacity: 1; transform: scale(1); }
+}
+/* arrive à gauche → saut en arc → plonge → ressort la tête → coucou → redescend */
+@keyframes ck-mc-box-mascot {
+  0% { opacity: 0; transform: translate(-64px, -46px) scale(0.6); }
+  7% { opacity: 1; transform: translate(-64px, -46px) scale(1.05); }
+  11% { transform: translate(-64px, -46px) scale(1); }
+  18% { transform: translate(-64px, -46px) scale(1.08, 0.9); }
+  29% { transform: translate(-32px, -96px) scale(0.96, 1.05); }
+  39% { transform: translate(0, -40px) scale(1); }
+  45% { transform: translate(0, 34px) scale(1); }
+  51% { transform: translate(0, -5px) scale(0.97, 1.04); }
+  55%, 73% { opacity: 1; transform: translate(0, 0) scale(1); }
+  79%, 100% { opacity: 1; transform: translate(0, 40px) scale(1); }
+}
+/* coucou de la main droite pendant que la tête dépasse */
+@keyframes ck-mc-wave {
+  0%, 54% { transform: rotate(0deg); }
+  57% { transform: rotate(-150deg); }
+  60% { transform: rotate(-112deg); }
+  63% { transform: rotate(-150deg); }
+  66% { transform: rotate(-112deg); }
+  69% { transform: rotate(-150deg); }
+  74%, 100% { transform: rotate(0deg); }
+}
+/* clin d'œil complice juste avant de redescendre */
+@keyframes ck-mc-box-blink {
+  0%, 64% { transform: scaleY(0); }
+  66% { transform: scaleY(1); }
+  69%, 100% { transform: scaleY(0); }
+}
+/* les rabats restent ouverts puis se ferment l'un après l'autre */
+@keyframes ck-mc-flap-left {
+  0%, 78% { transform: rotate(-118deg); }
+  84% { transform: rotate(6deg); }
+  87%, 100% { transform: rotate(0deg); }
+}
+@keyframes ck-mc-flap-right {
+  0%, 82% { transform: rotate(118deg); }
+  88% { transform: rotate(-5deg); }
+  91%, 100% { transform: rotate(0deg); }
+}
+@keyframes ck-mc-box-badge {
+  0%, 88% { opacity: 0; transform: scale(0); }
+  95% { opacity: 1; transform: scale(1.18); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 /* Respiration très légère après l'animation (option loopIdle) */
