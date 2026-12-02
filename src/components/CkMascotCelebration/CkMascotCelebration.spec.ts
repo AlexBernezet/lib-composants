@@ -71,20 +71,6 @@ describe('CkMascotCelebration', () => {
     expect(w.emitted('done')).toHaveLength(1)
   })
 
-  it('variante fold : carton, rabats, et dure 3,2 s', async () => {
-    mockReducedMotion(false)
-    vi.useFakeTimers()
-    const w = mount(CkMascotCelebration, { props: { variant: 'fold' } })
-    await w.vm.$nextTick()
-    expect(w.find('.ck-mc__fold-back').exists()).toBe(true)
-    expect(w.find('.ck-mc__fold-front').exists()).toBe(true)
-    expect(w.findAll('.ck-mc__flap')).toHaveLength(2)
-    vi.advanceTimersByTime(3199)
-    expect(w.emitted('done')).toBeUndefined()
-    vi.advanceTimersByTime(1)
-    expect(w.emitted('done')).toHaveLength(1)
-  })
-
   it('variante thanks : bulle avec le message, saut de base', () => {
     mockReducedMotion(false)
     const w = mount(CkMascotCelebration, { props: { variant: 'thanks', play: false } })

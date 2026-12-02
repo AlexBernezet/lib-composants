@@ -12,9 +12,8 @@ export interface CkMascotCelebrationProps {
    * jump : la mascotte saute de joie (1,8 s).
    * thanks : même saut, puis une bulle « Merci ! » (2,4 s).
    * box : debout à côté de la boîte, elle la regarde, saute dedans, fait coucou, puis la boîte se ferme (3,4 s).
-   * fold : elle monte sa boîte à partir d'un carton à plat, pan par pan, puis la ferme (3,2 s).
    */
-  variant?: 'jump' | 'thanks' | 'box' | 'fold'
+  variant?: 'jump' | 'thanks' | 'box'
   /** Texte de la bulle (variante thanks). Court : il doit tenir dans la bulle. */
   message?: string
 }
@@ -30,7 +29,7 @@ const props = withDefaults(defineProps<CkMascotCelebrationProps>(), {
 const emit = defineEmits<{ done: [] }>()
 
 /** Durée totale de chaque variante (doit rester alignée sur les keyframes ci-dessous). */
-const DURATIONS = { jump: 1800, thanks: 2400, box: 3400, fold: 3200 } as const
+const DURATIONS = { jump: 1800, thanks: 2400, box: 3400 } as const
 
 const playing = ref(false)
 const finished = ref(false)
@@ -86,17 +85,12 @@ type Variant = NonNullable<CkMascotCelebrationProps['variant']>
 const MASCOT_TRANSFORMS: Partial<Record<Variant, string>> = {
   // à mi-taille, la tête dépassant de la boîte
   box: 'translate(100 112) scale(0.5) translate(-100 -100)',
-  // à mi-taille, debout au sol à gauche de la boîte
-  fold: 'translate(52 142) scale(0.5) translate(-100 -100)',
 }
 const mascotTransform = computed(() => MASCOT_TRANSFORMS[props.variant])
 // thanks : toute la scène du saut un peu réduite et décalée à gauche pour laisser la place à la bulle.
 const THANKS_SCENE = 'translate(70 112) scale(0.72) translate(-100 -100)'
-// fold : la boîte, plus petite, à droite de la mascotte.
-const FOLD_BOX = 'translate(79 61) scale(0.62)'
 const BADGE_TRANSFORMS: Partial<Record<Variant, string>> = {
   box: 'translate(-6 24)',
-  fold: 'translate(168 170) scale(0.8) translate(-153 -153)',
 }
 const badgeTransform = computed(() => BADGE_TRANSFORMS[props.variant])
 const jumpLike = computed(() => props.variant === 'jump' || props.variant === 'thanks')
@@ -136,14 +130,6 @@ const crumbs = [
         <rect class="ck-mc__box-inside" x="53" y="112" width="94" height="10" rx="2" />
       </g>
 
-      <!-- Variante fold : ombres et paroi du fond, qui se relève en premier -->
-      <template v-if="variant === 'fold'">
-        <ellipse class="ck-mc__fold-shadow" cx="52" cy="181" rx="21" ry="3.5" />
-        <g :transform="FOLD_BOX">
-          <ellipse class="ck-mc__box-shadow" cx="100" cy="195" rx="56" ry="5" />
-          <path class="ck-mc__fold-back" d="M50 120 H150 L146 192 H54 Z" />
-        </g>
-      </template>
 
       <g v-if="jumpLike" class="ck-mc__crumbs">
         <g v-for="(c, i) in crumbs" :key="i" class="ck-mc__crumb" :style="{ '--dx': `${c.x}px`, '--dy': `${c.y}px`, animationDelay: `${c.d}ms` }">
@@ -215,20 +201,6 @@ const crumbs = [
         <circle class="ck-mc__chip" cx="97.5" cy="152.5" r="1.6" />
         <circle class="ck-mc__chip" cx="102.5" cy="154" r="1.4" />
         <circle class="ck-mc__chip" cx="99" cy="158" r="1.5" />
-        <rect class="ck-mc__flap ck-mc__flap--left" x="50" y="115" width="50" height="9" rx="2.5" />
-        <rect class="ck-mc__flap ck-mc__flap--right" x="100" y="115" width="50" height="9" rx="2.5" />
-      </g>
-
-      <!-- Variante fold : face avant (se relève), puis rabats (d'abord à plat, puis fermés) -->
-      <g v-if="variant === 'fold'" :transform="FOLD_BOX">
-        <g class="ck-mc__fold-front">
-          <path class="ck-mc__box-front" d="M50 120 H150 L146 192 H54 Z" />
-          <rect class="ck-mc__box-label" x="80" y="142" width="40" height="26" rx="5" />
-          <circle class="ck-mc__box-cookie" cx="100" cy="155" r="7.5" />
-          <circle class="ck-mc__chip" cx="97.5" cy="152.5" r="1.6" />
-          <circle class="ck-mc__chip" cx="102.5" cy="154" r="1.4" />
-          <circle class="ck-mc__chip" cx="99" cy="158" r="1.5" />
-        </g>
         <rect class="ck-mc__flap ck-mc__flap--left" x="50" y="115" width="50" height="9" rx="2.5" />
         <rect class="ck-mc__flap ck-mc__flap--right" x="100" y="115" width="50" height="9" rx="2.5" />
       </g>
@@ -496,123 +468,6 @@ const crumbs = [
   66% { transform: scaleY(1); }
   70% { transform: scaleY(1.5); }
   75%, 100% { transform: scaleY(1); }
-}
-
-/* — Variante fold : 3,2 s (1 % = 32 ms) — le carton est à plat, la mascotte le monte pan par pan —
-   0–0,3 s apparition · 0,5–0,8 s fond · 1–1,4 s face avant · 1,4–2 s rabats · 2,3–2,6 s saut de joie · 2,7–3,2 s coche */
-.ck-mc__fold-shadow { fill: var(--ck-color-cocoa-900); opacity: 0.12; }
-.ck-mc__fold-back { fill: #b8834a; stroke: var(--_outline); stroke-width: 3.5; stroke-linejoin: round; transform-box: fill-box; transform-origin: 50% 100%; }
-.ck-mc__fold-front { transform-box: fill-box; transform-origin: 50% 100%; }
-
-.ck-mascot-celebration--fold.is-playing .ck-mc__mascot { animation: ck-mc-fold-in 3.2s ease-out both; }
-.ck-mascot-celebration--fold.is-playing .ck-mc__hop { animation: ck-mc-fold-hop 3.2s both; }
-.ck-mascot-celebration--fold.is-playing .ck-mc__squash { animation: ck-mc-fold-squash 3.2s ease-in-out both; }
-.ck-mascot-celebration--fold.is-playing .ck-mc__look { animation: ck-mc-fold-look 3.2s ease-in-out both; }
-.ck-mascot-celebration--fold.is-playing .ck-mc__lid { animation: ck-mc-fold-blink 3.2s linear both; }
-.ck-mascot-celebration--fold.is-playing .ck-mc__arm--left { animation: ck-mc-fold-arm-left 3.2s ease-in-out both; }
-.ck-mascot-celebration--fold.is-playing .ck-mc__arm--right { animation: ck-mc-fold-arm-right 3.2s ease-in-out both; }
-.ck-mascot-celebration--fold.is-playing .ck-mc__fold-back { animation: ck-mc-fold-back 3.2s ease-in-out both; }
-.ck-mascot-celebration--fold.is-playing .ck-mc__fold-front { animation: ck-mc-fold-front 3.2s ease-in-out both; }
-.ck-mascot-celebration--fold.is-playing .ck-mc__flap--left { animation: ck-mc-fold-flap-left 3.2s ease-in-out both; }
-.ck-mascot-celebration--fold.is-playing .ck-mc__flap--right { animation: ck-mc-fold-flap-right 3.2s ease-in-out both; }
-.ck-mascot-celebration--fold.is-playing .ck-mc__fold-shadow { animation: ck-mc-fold-shadow 3.2s both; }
-.ck-mascot-celebration--fold.is-playing .ck-mc__badge { animation: ck-mc-fold-badge 3.2s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
-
-@keyframes ck-mc-fold-in {
-  0% { opacity: 0; }
-  6%, 100% { opacity: 1; }
-}
-/* petit saut à chaque pan relevé, puis un saut de joie (montée qui ralentit, chute qui accélère) */
-@keyframes ck-mc-fold-hop {
-  0%, 15% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
-  18% { transform: translateY(-8px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
-  21%, 32% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
-  35% { transform: translateY(-8px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
-  38%, 73% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
-  78% { transform: translateY(-20px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
-  83%, 100% { transform: translateY(0); }
-}
-@keyframes ck-mc-fold-squash {
-  0% { transform: scale(0.6); }
-  6% { transform: scale(1.04); }
-  9%, 13% { transform: scale(1); }
-  15% { transform: scale(1.06, 0.92); }
-  17% { transform: scale(0.96, 1.05); }
-  21% { transform: scale(1.04, 0.95); }
-  24%, 30% { transform: scale(1); }
-  32% { transform: scale(1.06, 0.92); }
-  34% { transform: scale(0.96, 1.05); }
-  38% { transform: scale(1.04, 0.95); }
-  41%, 70% { transform: scale(1); }
-  73% { transform: scale(1.1, 0.86); }
-  76% { transform: scale(0.93, 1.08); }
-  83% { transform: scale(1.08, 0.9); }
-  87%, 100% { transform: scale(1); }
-}
-/* regarde le carton pendant le montage, puis le public */
-@keyframes ck-mc-fold-look {
-  0%, 8% { transform: translateX(0); }
-  12%, 66% { transform: translateX(3.2px); }
-  72%, 100% { transform: translateX(0); }
-}
-@keyframes ck-mc-fold-blink {
-  0%, 44% { transform: scaleY(0); }
-  46% { transform: scaleY(1); }
-  48%, 100% { transform: scaleY(0); }
-}
-/* bras côté boîte : un geste par pan (fond, face, rabats), puis les deux bras levés de joie */
-@keyframes ck-mc-fold-arm-right {
-  0%, 12% { transform: rotate(0deg); }
-  16%, 20% { transform: rotate(-105deg); }
-  25%, 29% { transform: rotate(0deg); }
-  33%, 37% { transform: rotate(-105deg); }
-  42%, 46% { transform: rotate(0deg); }
-  50% { transform: rotate(-125deg); }
-  54% { transform: rotate(-90deg); }
-  58% { transform: rotate(-125deg); }
-  63%, 71% { transform: rotate(0deg); }
-  75%, 81% { transform: rotate(-140deg); }
-  87%, 100% { transform: rotate(0deg); }
-}
-@keyframes ck-mc-fold-arm-left {
-  0%, 71% { transform: rotate(0deg); }
-  75%, 81% { transform: rotate(140deg); }
-  87%, 100% { transform: rotate(0deg); }
-}
-/* carton à plat (pan couché = très écrasé) → le fond se relève, puis la face avant */
-@keyframes ck-mc-fold-back {
-  0%, 16% { transform: scaleY(0.07); }
-  23% { transform: scaleY(1.06); }
-  26%, 100% { transform: scaleY(1); }
-}
-@keyframes ck-mc-fold-front {
-  0%, 33% { transform: scaleY(0.07); }
-  40% { transform: scaleY(1.06); }
-  43%, 100% { transform: scaleY(1); }
-}
-/* rabats : apparaissent à plat vers l'extérieur, puis se ferment l'un après l'autre */
-@keyframes ck-mc-fold-flap-left {
-  0%, 42% { opacity: 0; transform: rotate(-180deg); }
-  44%, 48% { opacity: 1; transform: rotate(-180deg); }
-  55% { transform: rotate(6deg); }
-  58%, 100% { opacity: 1; transform: rotate(0deg); }
-}
-@keyframes ck-mc-fold-flap-right {
-  0%, 44% { opacity: 0; transform: rotate(180deg); }
-  46%, 54% { opacity: 1; transform: rotate(180deg); }
-  61% { transform: rotate(-5deg); }
-  64%, 100% { opacity: 1; transform: rotate(0deg); }
-}
-@keyframes ck-mc-fold-shadow {
-  0% { opacity: 0; }
-  6%, 74% { opacity: 0.12; }
-  78% { opacity: 0.05; }
-  83%, 100% { opacity: 0.12; }
-}
-@keyframes ck-mc-fold-badge {
-  0%, 84% { opacity: 0; transform: scale(0); }
-  93% { opacity: 1; transform: scale(1.18); }
-  100% { opacity: 1; transform: scale(1); }
 }
 
 /* Respiration très légère après l'animation (option loopIdle) */
