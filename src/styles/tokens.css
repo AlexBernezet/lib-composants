@@ -1,0 +1,122 @@
+/*
+ * Design tokens — @cookies/ui · charte « Alexander Pâtisserie »
+ * Valeurs relevées sur la maquette Figma (exports PNG, maquette/).
+ * Toute la librairie passe par ces variables : surcharger ici, jamais dans les composants.
+ */
+:root {
+  /* — Palette — */
+  --ck-color-cream: #fbf5ec; /* fond de page */
+  --ck-color-paper: #fffdf9; /* surfaces (cartes, champs) */
+  --ck-color-sand-100: #f8f0e4;
+  --ck-color-sand-200: #f3e7d6; /* sections, pied de page, encarts */
+  --ck-color-sand-250: #f6eddf; /* créneau complet */
+  --ck-color-sand-300: #efe3d2; /* bordures discrètes */
+  --ck-color-sand-400: #e7d6bf; /* bordures */
+  --ck-color-sand-500: #dcc5a6; /* bordure des champs */
+
+  --ck-color-cocoa-900: #2e1c12; /* texte */
+  --ck-color-cocoa-800: #3b2418; /* boutons, bandeaux sombres */
+  --ck-color-cocoa-700: #52331f;
+  --ck-color-cocoa-500: #63544c; /* texte secondaire */
+  --ck-color-cocoa-400: #907e71; /* texte atténué, désactivé */
+
+  --ck-color-caramel-100: #edd8c2; /* halo de focus */
+  --ck-color-caramel-500: #d9964a; /* accent */
+  --ck-color-caramel-550: #cb8436;
+  --ck-color-caramel-600: #b8681f; /* bordure de focus */
+  --ck-color-caramel-700: #8a4b14; /* prix, liens */
+
+  /* — États (badges de commande, erreurs) — */
+  --ck-color-success: #064e3b;
+  --ck-color-success-bg: #d1fae5;
+  --ck-color-warning: #78350f;
+  --ck-color-warning-bg: #fef3c7;
+  --ck-color-danger: #b42318;
+  --ck-color-danger-strong: #991b1b;
+  --ck-color-danger-bg: #fee2e2;
+  --ck-color-neutral: #44403c;
+  --ck-color-neutral-bg: #e7e5e4;
+  --ck-color-info: #1e4f8a;
+  --ck-color-info-bg: #e0ecfa;
+
+  /* — Rôles sémantiques (utilisés par les composants) — */
+  --ck-color-bg: var(--ck-color-cream);
+  --ck-color-surface: var(--ck-color-paper);
+  --ck-color-surface-sunken: var(--ck-color-sand-200);
+  --ck-color-text: var(--ck-color-cocoa-900);
+  --ck-color-text-muted: var(--ck-color-cocoa-500);
+  --ck-color-text-subtle: var(--ck-color-cocoa-400);
+  --ck-color-text-on-dark: var(--ck-color-cream);
+  --ck-color-border: var(--ck-color-sand-400);
+  --ck-color-border-subtle: var(--ck-color-sand-300);
+  --ck-color-border-field: var(--ck-color-sand-500);
+  --ck-color-primary: var(--ck-color-cocoa-800);
+  --ck-color-primary-hover: var(--ck-color-cocoa-700);
+  --ck-color-primary-contrast: var(--ck-color-cream);
+  --ck-color-accent: var(--ck-color-caramel-500);
+  --ck-color-accent-hover: var(--ck-color-caramel-550);
+  --ck-color-accent-contrast: var(--ck-color-cocoa-800);
+  --ck-color-link: var(--ck-color-caramel-700);
+  --ck-color-price: var(--ck-color-caramel-700);
+  --ck-color-focus: var(--ck-color-caramel-600);
+  --ck-color-focus-ring: var(--ck-color-caramel-100);
+
+  /* — Typographie — Fraunces (titres) + DM Sans (texte), voir README pour le chargement. */
+  --ck-font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --ck-font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ck-font-size-xs: 0.75rem; /* 12 */
+  --ck-font-size-sm: 0.875rem; /* 14 */
+  --ck-font-size-md: 1rem; /* 16 */
+  --ck-font-size-lg: 1.125rem; /* 18 */
+  --ck-font-size-xl: 1.375rem; /* 22 — nom de saveur */
+  --ck-font-size-2xl: 1.75rem; /* 28 */
+  --ck-font-size-3xl: 2.25rem; /* 36 — titres de section */
+  --ck-font-size-4xl: 3rem; /* 48 — titre de page */
+  --ck-font-size-5xl: 4rem; /* 64 — hero */
+  --ck-font-weight-regular: 400;
+  --ck-font-weight-medium: 500;
+  --ck-font-weight-semibold: 600;
+  --ck-font-weight-bold: 700;
+  --ck-line-height-tight: 1.1;
+  --ck-line-height-snug: 1.3;
+  --ck-line-height-normal: 1.55;
+  --ck-letter-spacing-display: -0.02em;
+  --ck-letter-spacing-caps: 0.06em;
+
+  /* — Espacements (échelle de 4px) — */
+  --ck-space-1: 0.25rem;
+  --ck-space-2: 0.5rem;
+  --ck-space-3: 0.75rem;
+  --ck-space-4: 1rem;
+  --ck-space-5: 1.5rem;
+  --ck-space-6: 2rem;
+  --ck-space-7: 3rem;
+  --ck-space-8: 4rem;
+
+  /* — Rayons, ombres, mouvement — */
+  --ck-radius-sm: 8px; /* champs */
+  --ck-radius-md: 12px; /* créneaux */
+  --ck-radius-lg: 16px; /* onglets date */
+  --ck-radius-xl: 20px; /* cartes */
+  --ck-radius-2xl: 28px; /* bandeaux */
+  --ck-radius-full: 999px;
+  --ck-shadow-sm: 0 1px 2px rgb(46 28 18 / 0.06);
+  --ck-shadow-md: 0 8px 24px rgb(46 28 18 / 0.08);
+  --ck-shadow-lg: 0 24px 48px rgb(46 28 18 / 0.14);
+  --ck-duration-fast: 120ms;
+  --ck-duration-normal: 200ms;
+  --ck-easing: cubic-bezier(0.2, 0, 0, 1);
+
+  /* — Mise en page — */
+  --ck-container-max: 1200px;
+  --ck-header-height: 76px;
+  --ck-z-header: 100;
+  --ck-z-overlay: 1000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ck-duration-fast: 0ms;
+    --ck-duration-normal: 0ms;
+  }
+}

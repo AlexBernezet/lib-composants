@@ -1,0 +1,60 @@
+/* Habillage commun des champs (CkInput, CkTextarea). */
+.ck-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-space-2);
+  font-family: var(--ck-font-sans);
+  color: var(--ck-color-text);
+}
+.ck-field__label {
+  font-size: var(--ck-font-size-sm);
+  font-weight: var(--ck-font-weight-semibold);
+}
+.ck-field__optional {
+  margin-left: var(--ck-space-1);
+  font-weight: var(--ck-font-weight-regular);
+  color: var(--ck-color-text-muted);
+}
+.ck-field__required { color: var(--ck-color-danger); margin-left: 2px; }
+.ck-field__control {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-2);
+  padding: 0 var(--ck-space-4);
+  background: var(--ck-color-surface);
+  border: 1px solid var(--ck-color-border-field);
+  border-radius: var(--ck-radius-sm);
+  transition:
+    border-color var(--ck-duration-fast) var(--ck-easing),
+    box-shadow var(--ck-duration-fast) var(--ck-easing);
+}
+.ck-field__control:focus-within {
+  border-color: var(--ck-color-focus);
+  box-shadow: 0 0 0 3px var(--ck-color-focus-ring);
+}
+.ck-field--sm .ck-field__control { min-height: 2.5rem; }
+.ck-field--md .ck-field__control { min-height: 3rem; }
+.ck-field--lg .ck-field__control { min-height: 3.5rem; }
+.ck-field__input {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ck-font-size-md);
+}
+textarea.ck-field__input {
+  padding-block: var(--ck-space-3);
+  line-height: var(--ck-line-height-normal);
+  resize: vertical;
+}
+.ck-field__input::placeholder { color: var(--ck-color-text-subtle); }
+.ck-field__affix { display: inline-flex; color: var(--ck-color-text-muted); }
+.ck-field__message { margin: 0; font-size: var(--ck-font-size-xs); color: var(--ck-color-text-muted); }
+.ck-field__message--error { color: var(--ck-color-danger); }
+.ck-field--invalid .ck-field__control { border-color: var(--ck-color-danger); }
+.ck-field--invalid .ck-field__control:focus-within { box-shadow: 0 0 0 3px var(--ck-color-danger-bg); }
+.ck-field--disabled .ck-field__control { background: var(--ck-color-sand-100); opacity: 0.7; }

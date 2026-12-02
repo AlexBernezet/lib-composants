@@ -1,0 +1,65 @@
+{
+  "name": "@cookies/ui",
+  "version": "0.1.0",
+  "description": "Librairie de composants Vue 3 + TypeScript du site Alexander Pâtisserie (pré-commande de cookies)",
+  "keywords": [
+    "vue",
+    "vue3",
+    "components",
+    "design-system",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/AlexBernezet/lib-composants.git"
+  },
+  "homepage": "https://github.com/AlexBernezet/lib-composants#readme",
+  "bugs": {
+    "url": "https://github.com/AlexBernezet/lib-composants/issues"
+  },
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/cookies-ui.umd.cjs",
+  "module": "./dist/cookies-ui.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/cookies-ui.js",
+      "require": "./dist/cookies-ui.umd.cjs"
+    },
+    "./style.css": "./dist/cookies-ui.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "dev": "vite --config vite.playground.config.ts --port 5174",
+    "build": "vue-tsc -p tsconfig.app.json --noEmit && vite build",
+    "build:watch": "vite build --watch",
+    "typecheck": "vue-tsc -p tsconfig.app.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm test && npm run build"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^29.1.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0",
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "^4.1.12",
+    "vue": "^3.5.46",
+    "vue-tsc": "^3.3.14"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
