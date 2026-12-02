@@ -109,10 +109,10 @@ const selected = computed(() => !props.soldOut && quantity.value > 0)
 .ck-flavor-card__note { color: var(--ck-color-text-muted); font-size: var(--ck-font-size-sm); }
 
 .ck-flavor-card--sold-out .ck-flavor-card__media img { opacity: 0.55; filter: saturate(0.6); }
-.ck-flavor-card--sold-out .ck-flavor-card__name { color: var(--ck-color-text-subtle); }
-.ck-flavor-card--sold-out .ck-flavor-card__price { color: var(--ck-color-caramel-500); }
+.ck-flavor-card--sold-out .ck-flavor-card__name { color: var(--ck-color-text-muted); }
+.ck-flavor-card--sold-out .ck-flavor-card__price { color: var(--ck-color-caramel-700); }
 .ck-flavor-card--sold-out .ck-flavor-card__note { color: var(--ck-color-text); }
-.ck-flavor-card__sold-inline { display: none; color: var(--ck-color-caramel-500); font-size: var(--ck-font-size-sm); font-weight: var(--ck-font-weight-medium); }
+.ck-flavor-card__sold-inline { display: none; color: var(--ck-color-caramel-700); font-size: var(--ck-font-size-sm); font-weight: var(--ck-font-weight-medium); }
 
 /* Ligne saveur (mobile) — mêmes règles pour layout="row" et layout="responsive" sous 640px. */
 .ck-flavor-card--row { flex-direction: row; align-items: center; gap: var(--ck-space-4); padding: var(--ck-space-3); border-radius: var(--ck-radius-lg); }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, useAttrs, useId } from 'vue'
 import type { Size } from '../../types'
 
 export interface CkInputProps {
@@ -28,6 +28,14 @@ const model = defineModel<string | number>({ default: '' })
 
 defineOptions({ inheritAttrs: false })
 
+// class et style vont sur la racine (placement dans une grille, marges) ; le reste sur le champ natif.
+const attrs = useAttrs()
+const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style }))
+const fieldAttrs = computed(() => {
+  const { class: _c, style: _s, ...rest } = attrs
+  return rest
+})
+
 const autoId = useId()
 const inputId = computed(() => props.id ?? `ck-input-${autoId}`)
 const describedBy = computed(() => {
@@ -39,7 +47,7 @@ const describedBy = computed(() => {
 </script>
 
 <template>
-  <div class="ck-field" :class="[`ck-field--${size}`, { 'ck-field--invalid': error, 'ck-field--disabled': disabled }]">
+  <div class="ck-field" :class="[`ck-field--${size}`, { 'ck-field--invalid': error, 'ck-field--disabled': disabled }]" v-bind="rootAttrs">
     <label v-if="label" :for="inputId" class="ck-field__label">
       {{ label }}<span v-if="required" class="ck-field__required" aria-hidden="true">*</span><span v-else-if="optional" class="ck-field__optional">(facultatif)</span>
     </label>
@@ -48,7 +56,7 @@ const describedBy = computed(() => {
       <input
         :id="inputId"
         v-model="model"
-        v-bind="$attrs"
+        v-bind="fieldAttrs"
         class="ck-field__input"
         :type="type"
         :name="name"

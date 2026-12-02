@@ -48,7 +48,7 @@ Pour ajuster la charte, modifier ces variables, jamais les composants.
 
 ### Polices
 
-Fraunces (titres) et DM Sans (texte). La librairie ne les charge pas : c'est au site de le faire (auto-hébergement recommandé, ou Google Fonts) :
+Fraunces (titres) et DM Sans (texte). La librairie ne les charge pas : c'est au site de le faire. Recommandé : auto-hébergement avec `@fontsource-variable/fraunces/opsz.css` et `@fontsource-variable/dm-sans/opsz.css` (les tokens acceptent les noms « Fraunces Variable » et « DM Sans Variable »). À défaut, Google Fonts :
 
 ```html
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Fraunces:opsz,wght@9..144,600&display=swap" />
@@ -85,7 +85,9 @@ Mobile d'abord : chaque composant suit les maquettes mobile (390px) et desktop (
 
 | Composant | Maquette | Usage |
 | --- | --- | --- |
-| `CkLogo` / `CkHeader` / `CkFooter` | Logo, En-tête, Pied de page | mascotte « Alexander Pâtisserie » intégrée au bundle (`src/assets/alexander-patisserie-mascotte.webp`, 8 Ko), remplaçable par `src` ; en-tête compact sous 768px, `tone="dark"` pour l'admin ; pied empilé en mobile |
+| `CkLogo` / `CkHeader` / `CkFooter` | Logo, En-tête, Pied de page | mascotte intégrée au bundle (`src/assets/alexander-patisserie-mascotte.webp`, 8 Ko), remplaçable par `src` ; en-tête : `current` (lien `aria-current`), menu déroulant sous 768px, `tone="dark"` pour l'admin ; pied : adresse dans `<address>`, `links` (pages du site), `bottomLinks` |
+| `CkBreadcrumb` | Fil d'Ariane | `items` (`{ label, href? }`), dernier élément `aria-current="page"` |
+| `CkFaqItem` | Question FAQ | `<details>` natif : `question`, `answer` ou slot, `open` |
 | `CkCheckList` | Hero accueil | « ✓ Paiement au retrait · Sans compte · Fait main » |
 | `CkPickupCard` | Hero accueil | carte « Prochain retrait » posée sur la photo |
 | `CkWeekBand` | Ouvert seulement le weekend | jours « Lun… » en desktop, « L M M… » en mobile |
@@ -116,4 +118,4 @@ Mobile d'abord : chaque composant suit les maquettes mobile (390px) et desktop (
 
 - Un dossier par composant : `src/components/CkXxx/{CkXxx.vue, index.ts, CkXxx.spec.ts}`.
 - Classes CSS en BEM préfixé `ck-`, styles non scopés mais isolés par le préfixe, couleurs uniquement via tokens.
-- Nouveau composant : l'exporter dans `src/index.ts` (export nommé, plugin et `GlobalComponents`), ajouter un exemple dans la planche `playground/pages/Composants.vue`.
+- Nouveau composant : créer son dossier, lancer `python3 scripts/generate-index.py .` (régénère `src/index.ts` : exports, plugin, `GlobalComponents`), ajouter un exemple dans la planche `playground/pages/Composants.vue`.

@@ -46,8 +46,12 @@ function placesLabel(n: number) {
 <style>
 .ck-slots {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  /* Maquettes : 2 colonnes sur mobile, 3 au-delà (6 créneaux = 2 lignes pleines). */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--ck-space-3);
+}
+@media (min-width: 640px) {
+  .ck-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .ck-slot {
   position: relative;

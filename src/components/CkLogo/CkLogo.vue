@@ -59,4 +59,7 @@ withDefaults(defineProps<CkLogoProps>(), {
 @media (max-width: 419.98px) {
   .ck-logo--md { font-size: 1.0625rem; }
 }
+@media (max-width: 389.98px) {
+  .ck-logo--md { font-size: 1rem; gap: 0.35em; }
+}
 </style>

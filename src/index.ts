@@ -2,6 +2,7 @@ import type { App, Plugin } from 'vue'
 import './styles/index.css'
 
 import CkBadge from './components/CkBadge/CkBadge.vue'
+import CkBreadcrumb from './components/CkBreadcrumb/CkBreadcrumb.vue'
 import CkButton from './components/CkButton/CkButton.vue'
 import CkCalendarMonth from './components/CkCalendarMonth/CkCalendarMonth.vue'
 import CkCard from './components/CkCard/CkCard.vue'
@@ -10,6 +11,7 @@ import CkCheckbox from './components/CkCheckbox/CkCheckbox.vue'
 import CkChip from './components/CkChip/CkChip.vue'
 import CkContainer from './components/CkContainer/CkContainer.vue'
 import CkDateTabs from './components/CkDateTabs/CkDateTabs.vue'
+import CkFaqItem from './components/CkFaqItem/CkFaqItem.vue'
 import CkFlavorCard from './components/CkFlavorCard/CkFlavorCard.vue'
 import CkFlavorGrid from './components/CkFlavorGrid/CkFlavorGrid.vue'
 import CkFlavorTile from './components/CkFlavorTile/CkFlavorTile.vue'
@@ -46,6 +48,7 @@ import CkTicket from './components/CkTicket/CkTicket.vue'
 import CkWeekBand from './components/CkWeekBand/CkWeekBand.vue'
 
 export * from './components/CkBadge'
+export * from './components/CkBreadcrumb'
 export * from './components/CkButton'
 export * from './components/CkCalendarMonth'
 export * from './components/CkCard'
@@ -54,6 +57,7 @@ export * from './components/CkCheckbox'
 export * from './components/CkChip'
 export * from './components/CkContainer'
 export * from './components/CkDateTabs'
+export * from './components/CkFaqItem'
 export * from './components/CkFlavorCard'
 export * from './components/CkFlavorGrid'
 export * from './components/CkFlavorTile'
@@ -94,6 +98,7 @@ export { ORDER_STATUS } from './utils/order-status'
 
 const components = {
   CkBadge,
+  CkBreadcrumb,
   CkButton,
   CkCalendarMonth,
   CkCard,
@@ -102,6 +107,7 @@ const components = {
   CkChip,
   CkContainer,
   CkDateTabs,
+  CkFaqItem,
   CkFlavorCard,
   CkFlavorGrid,
   CkFlavorTile,
@@ -152,6 +158,7 @@ export default CookiesUI
 declare module 'vue' {
   export interface GlobalComponents {
     CkBadge: typeof CkBadge
+    CkBreadcrumb: typeof CkBreadcrumb
     CkButton: typeof CkButton
     CkCalendarMonth: typeof CkCalendarMonth
     CkCard: typeof CkCard
@@ -160,6 +167,7 @@ declare module 'vue' {
     CkChip: typeof CkChip
     CkContainer: typeof CkContainer
     CkDateTabs: typeof CkDateTabs
+    CkFaqItem: typeof CkFaqItem
     CkFlavorCard: typeof CkFlavorCard
     CkFlavorGrid: typeof CkFlavorGrid
     CkFlavorTile: typeof CkFlavorTile

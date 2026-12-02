@@ -39,7 +39,8 @@ withDefaults(defineProps<CkWeekBandProps>(), {
           class="ck-week-band__day"
           :class="{ 'ck-week-band__day--open': day.open }"
         >
-          <span class="ck-week-band__label" :aria-label="day.label">
+          <span class="ck-week-band__label">
+            <span class="ck-visually-hidden">{{ day.label }}</span>
             <span class="ck-week-band__long" aria-hidden="true">{{ day.label }}</span>
             <span class="ck-week-band__short" aria-hidden="true">{{ day.short }}</span>
           </span>
@@ -97,7 +98,7 @@ withDefaults(defineProps<CkWeekBandProps>(), {
 .ck-week-band__footnote { margin-top: var(--ck-space-3) !important; opacity: 0.75; font-size: var(--ck-font-size-xs); }
 
 @media (min-width: 768px) {
-  .ck-week-band { grid-template-columns: 1.1fr 1fr; align-items: center; gap: var(--ck-space-7); padding: var(--ck-space-7) var(--ck-space-7); }
+  .ck-week-band { gap: var(--ck-space-6); padding: var(--ck-space-7); }
   .ck-week-band__text { font-size: var(--ck-font-size-md); }
   .ck-week-band__day { aspect-ratio: 0.75; border-radius: var(--ck-radius-lg); font-size: var(--ck-font-size-sm); }
   .ck-week-band__long,
@@ -105,5 +106,11 @@ withDefaults(defineProps<CkWeekBandProps>(), {
   .ck-week-band__status { display: block; }
   .ck-week-band__date { font-size: var(--ck-font-size-xs); }
   .ck-week-band__short { display: none; }
+  .ck-week-band__day { aspect-ratio: auto; min-height: 5.5rem; padding: var(--ck-space-2) 0; }
+}
+
+/* Deux colonnes seulement quand la colonne des jours est assez large pour « Sam · 5 déc. · Ouvert ». */
+@media (min-width: 1024px) {
+  .ck-week-band { grid-template-columns: 1.1fr 1fr; align-items: center; gap: var(--ck-space-7); }
 }
 </style>

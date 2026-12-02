@@ -113,7 +113,7 @@ const lines = [
     <section><h2 class="sheet__label">Logo · En-tête</h2>
       <div class="sheet__frame sheet__flush">
         <div class="pg-row sheet__pad"><CkLogo /><CkLogo size="lg" /><CkLogo icon-only /></div>
-        <CkHeader :links="links" cta-href="#" />
+        <CkHeader :links="links" :current="links[0]?.href" cta-href="#" />
         <CkHeader tone="dark">
           <template #after-logo><CkBadge tone="accent" size="sm">Admin</CkBadge></template>
           <template #actions><CkButton variant="outline" size="sm" icon="logout" collapse>Se déconnecter</CkButton></template>
@@ -192,6 +192,16 @@ const lines = [
         </div>
       </div>
     </section>
+    <section><h2 class="sheet__label">Fil d’Ariane · Question FAQ</h2>
+      <div class="sheet__frame pg-stack">
+        <CkBreadcrumb :items="[{ label: 'Accueil', href: '#' }, { label: 'Nos cookies', href: '#' }, { label: 'Le Classique' }]" />
+        <div>
+          <CkFaqItem question="Jusqu’à quand puis-je réserver ?" answer="Jusqu’à la veille du retrait, 20h. Après, le four est déjà programmé !" open />
+          <CkFaqItem question="Faites-vous la livraison ?" answer="Non, uniquement du retrait sur place." />
+        </div>
+      </div>
+    </section>
+
     <section><h2 class="sheet__label">Admin : onglets · calendrier · créneaux · produits · filtres · allergènes</h2>
       <div class="sheet__frame pg-stack">
         <div class="sheet__tabs" @click="pickTab">
@@ -224,7 +234,7 @@ const lines = [
       </div>
     </section>
   </CkContainer>
-  <CkFooter v-bind="footer" />
+  <CkFooter v-bind="footer" :links="[{ label: 'Nos cookies', href: '#' }, { label: 'FAQ', href: '#' }]" :bottom-links="[{ label: 'Mentions légales', href: '#' }]" />
 </template>
 
 <style>
