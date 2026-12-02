@@ -14,6 +14,8 @@ const prepOpen = ref(true)
 const mascot = ref<{ replay: () => void } | null>(null)
 const mascotDone = ref(0)
 const mascotBox = ref<{ replay: () => void } | null>(null)
+const mascotFold = ref<{ replay: () => void } | null>(null)
+const mascotThanks = ref<{ replay: () => void } | null>(null)
 // — Admin : onglets, calendrier, créneaux, produits —
 const tabs = [
   { label: 'Commandes', href: '#onglet-commandes', icon: 'list' as const },
@@ -127,8 +129,12 @@ const lines = [
         <CkMascotCelebration :size="72" :play="false" loop-idle />
         <CkMascotCelebration ref="mascotBox" variant="box" :size="120" />
         <CkMascotCelebration variant="box" :size="96" :play="false" />
+        <CkMascotCelebration ref="mascotFold" variant="fold" :size="120" />
+        <CkMascotCelebration ref="mascotThanks" variant="thanks" :size="120" />
         <CkButton variant="outline" size="sm" @click="mascot?.replay()">Rejouer</CkButton>
         <CkButton variant="outline" size="sm" @click="mascotBox?.replay()">Rejouer (boîte)</CkButton>
+        <CkButton variant="outline" size="sm" @click="mascotFold?.replay()">Rejouer (pliage)</CkButton>
+        <CkButton variant="outline" size="sm" @click="mascotThanks?.replay()">Rejouer (merci)</CkButton>
         <span>Terminée {{ mascotDone }} fois</span>
       </div>
     </section>

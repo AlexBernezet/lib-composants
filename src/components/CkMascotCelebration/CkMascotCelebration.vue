@@ -1,18 +1,22 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 export interface CkMascotCelebrationProps {
   /** Largeur et hauteur en pixels. */
   size?: number
   /** Joue l'animation au montage ; false = pose finale directe. */
   play?: boolean
-  /** Après l'animation, respiration très légère en boucle (variante jump). */
+  /** Après l'animation, respiration très légère en boucle (variantes jump et thanks). */
   loopIdle?: boolean
   /**
    * jump : la mascotte saute de joie (1,8 s).
+   * thanks : même saut, puis une bulle « Merci ! » (2,4 s).
    * box : debout à côté de la boîte, elle la regarde, saute dedans, fait coucou, puis la boîte se ferme (3,4 s).
+   * fold : elle monte sa boîte à partir d'un carton à plat, pan par pan, puis la ferme (3,2 s).
    */
-  variant?: 'jump' | 'box'
+  variant?: 'jump' | 'thanks' | 'box' | 'fold'
+  /** Texte de la bulle (variante thanks). Court : il doit tenir dans la bulle. */
+  message?: string
 }
 
 const props = withDefaults(defineProps<CkMascotCelebrationProps>(), {
@@ -20,12 +24,13 @@ const props = withDefaults(defineProps<CkMascotCelebrationProps>(), {
   play: true,
   loopIdle: false,
   variant: 'jump',
+  message: 'Merci !',
 })
 
 const emit = defineEmits<{ done: [] }>()
 
 /** Durée totale de chaque variante (doit rester alignée sur les keyframes ci-dessous). */
-const DURATIONS = { jump: 1800, box: 3400 } as const
+const DURATIONS = { jump: 1800, thanks: 2400, box: 3400, fold: 3200 } as const
 
 const playing = ref(false)
 const finished = ref(false)
@@ -76,8 +81,26 @@ watch(
   },
 )
 
-// Variante box : la mascotte est dessinée à mi-taille, la tête dépassant de la boîte.
-const BOX_MASCOT = 'translate(100 112) scale(0.5) translate(-100 -100)'
+type Variant = NonNullable<CkMascotCelebrationProps['variant']>
+// Placement de la mascotte (dessinée centrée en 100,100) selon la variante.
+const MASCOT_TRANSFORMS: Partial<Record<Variant, string>> = {
+  // à mi-taille, la tête dépassant de la boîte
+  box: 'translate(100 112) scale(0.5) translate(-100 -100)',
+  // à mi-taille, debout au sol à gauche de la boîte
+  fold: 'translate(52 142) scale(0.5) translate(-100 -100)',
+}
+const mascotTransform = computed(() => MASCOT_TRANSFORMS[props.variant])
+// thanks : toute la scène du saut un peu réduite et décalée à gauche pour laisser la place à la bulle.
+const THANKS_SCENE = 'translate(70 112) scale(0.72) translate(-100 -100)'
+// fold : la boîte, plus petite, à droite de la mascotte.
+const FOLD_BOX = 'translate(79 61) scale(0.62)'
+const BADGE_TRANSFORMS: Partial<Record<Variant, string>> = {
+  box: 'translate(-6 24)',
+  fold: 'translate(168 170) scale(0.8) translate(-153 -153)',
+}
+const badgeTransform = computed(() => BADGE_TRANSFORMS[props.variant])
+const jumpLike = computed(() => props.variant === 'jump' || props.variant === 'thanks')
+const bubbleFont = computed(() => Math.min(20, Math.floor(150 / Math.max(props.message.length, 1))))
 
 onBeforeUnmount(() => clearTimeout(timer))
 
@@ -97,12 +120,13 @@ const crumbs = [
 <template>
   <span
     class="ck-mascot-celebration"
-    :class="[`ck-mascot-celebration--${variant}`, { 'is-playing': playing, 'is-idle': loopIdle && finished && variant === 'jump' }]"
+    :class="[`ck-mascot-celebration--${variant}`, { 'is-playing': playing, 'is-idle': loopIdle && finished && jumpLike }]"
     :style="{ width: `${size}px`, height: `${size}px` }"
   >
     <!-- Décoratif : le message de confirmation porte l'information. -->
     <svg :key="runId" viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true" focusable="false">
-      <ellipse v-if="variant === 'jump'" class="ck-mc__shadow" cx="100" cy="184" rx="34" ry="5" />
+      <g :transform="variant === 'thanks' ? THANKS_SCENE : undefined">
+      <ellipse v-if="jumpLike" class="ck-mc__shadow" cx="100" cy="184" rx="34" ry="5" />
 
       <!-- Variante box : intérieur de la boîte, derrière la mascotte -->
       <g v-if="variant === 'box'" class="ck-mc__box">
@@ -112,7 +136,16 @@ const crumbs = [
         <rect class="ck-mc__box-inside" x="53" y="112" width="94" height="10" rx="2" />
       </g>
 
-      <g v-if="variant === 'jump'" class="ck-mc__crumbs">
+      <!-- Variante fold : ombres et paroi du fond, qui se relève en premier -->
+      <template v-if="variant === 'fold'">
+        <ellipse class="ck-mc__fold-shadow" cx="52" cy="181" rx="21" ry="3.5" />
+        <g :transform="FOLD_BOX">
+          <ellipse class="ck-mc__box-shadow" cx="100" cy="195" rx="56" ry="5" />
+          <path class="ck-mc__fold-back" d="M50 120 H150 L146 192 H54 Z" />
+        </g>
+      </template>
+
+      <g v-if="jumpLike" class="ck-mc__crumbs">
         <g v-for="(c, i) in crumbs" :key="i" class="ck-mc__crumb" :style="{ '--dx': `${c.x}px`, '--dy': `${c.y}px`, animationDelay: `${c.d}ms` }">
           <path v-if="c.chip" class="ck-mc__chip" d="M95.5 98 C96 94 103 93.5 105 97 C107 100.5 104.5 105 100 105 C96 105 94.5 101.5 95.5 98Z" />
           <circle v-else class="ck-mc__crumb-dot" cx="100" cy="100" :r="c.r" />
@@ -123,7 +156,7 @@ const crumbs = [
         <!-- Variante box : hop = déplacement vertical (gravité), squash = écrasement/étirement et inclinaison -->
         <g class="ck-mc__hop">
         <g class="ck-mc__squash">
-        <g :transform="variant === 'box' ? BOX_MASCOT : undefined">
+        <g :transform="mascotTransform">
         <g class="ck-mc__breathe">
           <!-- Jambes et bras derrière le corps -->
           <rect class="ck-mc__limb" x="81" y="146" width="14" height="30" rx="7" />
@@ -186,11 +219,32 @@ const crumbs = [
         <rect class="ck-mc__flap ck-mc__flap--right" x="100" y="115" width="50" height="9" rx="2.5" />
       </g>
 
-      <g :transform="variant === 'box' ? 'translate(-6 24)' : undefined">
+      <!-- Variante fold : face avant (se relève), puis rabats (d'abord à plat, puis fermés) -->
+      <g v-if="variant === 'fold'" :transform="FOLD_BOX">
+        <g class="ck-mc__fold-front">
+          <path class="ck-mc__box-front" d="M50 120 H150 L146 192 H54 Z" />
+          <rect class="ck-mc__box-label" x="80" y="142" width="40" height="26" rx="5" />
+          <circle class="ck-mc__box-cookie" cx="100" cy="155" r="7.5" />
+          <circle class="ck-mc__chip" cx="97.5" cy="152.5" r="1.6" />
+          <circle class="ck-mc__chip" cx="102.5" cy="154" r="1.4" />
+          <circle class="ck-mc__chip" cx="99" cy="158" r="1.5" />
+        </g>
+        <rect class="ck-mc__flap ck-mc__flap--left" x="50" y="115" width="50" height="9" rx="2.5" />
+        <rect class="ck-mc__flap ck-mc__flap--right" x="100" y="115" width="50" height="9" rx="2.5" />
+      </g>
+
+      <g :transform="badgeTransform">
         <g class="ck-mc__badge">
           <circle class="ck-mc__badge-bg" cx="153" cy="153" r="17" />
           <path class="ck-mc__check" d="M145.5 153.5 L150.8 158.5 L161 147.5" />
         </g>
+      </g>
+      </g>
+
+      <!-- Variante thanks : bulle de remerciement -->
+      <g v-if="variant === 'thanks'" class="ck-mc__bubble">
+        <path class="ck-mc__bubble-bg" d="M118 22 H186 Q194 22 194 30 V58 Q194 66 186 66 H134 L116 82 L122 66 H118 Q110 66 110 58 V30 Q110 22 118 22 Z" />
+        <text class="ck-mc__bubble-text" x="152" y="44" text-anchor="middle" dominant-baseline="central" :font-size="bubbleFont">{{ message }}</text>
       </g>
     </svg>
   </span>
@@ -417,6 +471,147 @@ const crumbs = [
 @keyframes ck-mc-box-badge {
   0%, 91% { opacity: 0; transform: scale(0); }
   97% { opacity: 1; transform: scale(1.18); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* — Variante thanks : saut de base (1,8 s) puis bulle « Merci ! » (2,4 s au total) — */
+.ck-mc__bubble { transform-box: fill-box; transform-origin: 10% 100%; }
+.ck-mc__bubble-bg { fill: var(--ck-color-paper); stroke: var(--_outline); stroke-width: 3; stroke-linejoin: round; }
+.ck-mc__bubble-text { fill: var(--ck-color-cocoa-900); font-family: var(--ck-font-display); font-weight: var(--ck-font-weight-semibold); }
+.ck-mc__mouth,
+.ck-mc__tongue { transform-box: fill-box; transform-origin: 50% 0; }
+.ck-mascot-celebration--thanks.is-playing .ck-mc__bubble { animation: ck-mc-bubble 2.4s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.ck-mascot-celebration--thanks.is-playing .ck-mc__mouth,
+.ck-mascot-celebration--thanks.is-playing .ck-mc__tongue { animation: ck-mc-talk 2.4s ease-in-out both; }
+/* la bulle sort juste après l'atterrissage (≈ 1,4 s) */
+@keyframes ck-mc-bubble {
+  0%, 58% { opacity: 0; transform: scale(0); }
+  68% { opacity: 1; transform: scale(1.12); }
+  75%, 100% { opacity: 1; transform: scale(1); }
+}
+/* la bouche s'ouvre deux fois, comme pour dire « mer-ci » */
+@keyframes ck-mc-talk {
+  0%, 58% { transform: scaleY(1); }
+  62% { transform: scaleY(1.6); }
+  66% { transform: scaleY(1); }
+  70% { transform: scaleY(1.5); }
+  75%, 100% { transform: scaleY(1); }
+}
+
+/* — Variante fold : 3,2 s (1 % = 32 ms) — le carton est à plat, la mascotte le monte pan par pan —
+   0–0,3 s apparition · 0,5–0,8 s fond · 1–1,4 s face avant · 1,4–2 s rabats · 2,3–2,6 s saut de joie · 2,7–3,2 s coche */
+.ck-mc__fold-shadow { fill: var(--ck-color-cocoa-900); opacity: 0.12; }
+.ck-mc__fold-back { fill: #b8834a; stroke: var(--_outline); stroke-width: 3.5; stroke-linejoin: round; transform-box: fill-box; transform-origin: 50% 100%; }
+.ck-mc__fold-front { transform-box: fill-box; transform-origin: 50% 100%; }
+
+.ck-mascot-celebration--fold.is-playing .ck-mc__mascot { animation: ck-mc-fold-in 3.2s ease-out both; }
+.ck-mascot-celebration--fold.is-playing .ck-mc__hop { animation: ck-mc-fold-hop 3.2s both; }
+.ck-mascot-celebration--fold.is-playing .ck-mc__squash { animation: ck-mc-fold-squash 3.2s ease-in-out both; }
+.ck-mascot-celebration--fold.is-playing .ck-mc__look { animation: ck-mc-fold-look 3.2s ease-in-out both; }
+.ck-mascot-celebration--fold.is-playing .ck-mc__lid { animation: ck-mc-fold-blink 3.2s linear both; }
+.ck-mascot-celebration--fold.is-playing .ck-mc__arm--left { animation: ck-mc-fold-arm-left 3.2s ease-in-out both; }
+.ck-mascot-celebration--fold.is-playing .ck-mc__arm--right { animation: ck-mc-fold-arm-right 3.2s ease-in-out both; }
+.ck-mascot-celebration--fold.is-playing .ck-mc__fold-back { animation: ck-mc-fold-back 3.2s ease-in-out both; }
+.ck-mascot-celebration--fold.is-playing .ck-mc__fold-front { animation: ck-mc-fold-front 3.2s ease-in-out both; }
+.ck-mascot-celebration--fold.is-playing .ck-mc__flap--left { animation: ck-mc-fold-flap-left 3.2s ease-in-out both; }
+.ck-mascot-celebration--fold.is-playing .ck-mc__flap--right { animation: ck-mc-fold-flap-right 3.2s ease-in-out both; }
+.ck-mascot-celebration--fold.is-playing .ck-mc__fold-shadow { animation: ck-mc-fold-shadow 3.2s both; }
+.ck-mascot-celebration--fold.is-playing .ck-mc__badge { animation: ck-mc-fold-badge 3.2s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+
+@keyframes ck-mc-fold-in {
+  0% { opacity: 0; }
+  6%, 100% { opacity: 1; }
+}
+/* petit saut à chaque pan relevé, puis un saut de joie (montée qui ralentit, chute qui accélère) */
+@keyframes ck-mc-fold-hop {
+  0%, 15% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  18% { transform: translateY(-8px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  21%, 32% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  35% { transform: translateY(-8px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  38%, 73% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  78% { transform: translateY(-20px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  83%, 100% { transform: translateY(0); }
+}
+@keyframes ck-mc-fold-squash {
+  0% { transform: scale(0.6); }
+  6% { transform: scale(1.04); }
+  9%, 13% { transform: scale(1); }
+  15% { transform: scale(1.06, 0.92); }
+  17% { transform: scale(0.96, 1.05); }
+  21% { transform: scale(1.04, 0.95); }
+  24%, 30% { transform: scale(1); }
+  32% { transform: scale(1.06, 0.92); }
+  34% { transform: scale(0.96, 1.05); }
+  38% { transform: scale(1.04, 0.95); }
+  41%, 70% { transform: scale(1); }
+  73% { transform: scale(1.1, 0.86); }
+  76% { transform: scale(0.93, 1.08); }
+  83% { transform: scale(1.08, 0.9); }
+  87%, 100% { transform: scale(1); }
+}
+/* regarde le carton pendant le montage, puis le public */
+@keyframes ck-mc-fold-look {
+  0%, 8% { transform: translateX(0); }
+  12%, 66% { transform: translateX(3.2px); }
+  72%, 100% { transform: translateX(0); }
+}
+@keyframes ck-mc-fold-blink {
+  0%, 44% { transform: scaleY(0); }
+  46% { transform: scaleY(1); }
+  48%, 100% { transform: scaleY(0); }
+}
+/* bras côté boîte : un geste par pan (fond, face, rabats), puis les deux bras levés de joie */
+@keyframes ck-mc-fold-arm-right {
+  0%, 12% { transform: rotate(0deg); }
+  16%, 20% { transform: rotate(-105deg); }
+  25%, 29% { transform: rotate(0deg); }
+  33%, 37% { transform: rotate(-105deg); }
+  42%, 46% { transform: rotate(0deg); }
+  50% { transform: rotate(-125deg); }
+  54% { transform: rotate(-90deg); }
+  58% { transform: rotate(-125deg); }
+  63%, 71% { transform: rotate(0deg); }
+  75%, 81% { transform: rotate(-140deg); }
+  87%, 100% { transform: rotate(0deg); }
+}
+@keyframes ck-mc-fold-arm-left {
+  0%, 71% { transform: rotate(0deg); }
+  75%, 81% { transform: rotate(140deg); }
+  87%, 100% { transform: rotate(0deg); }
+}
+/* carton à plat (pan couché = très écrasé) → le fond se relève, puis la face avant */
+@keyframes ck-mc-fold-back {
+  0%, 16% { transform: scaleY(0.07); }
+  23% { transform: scaleY(1.06); }
+  26%, 100% { transform: scaleY(1); }
+}
+@keyframes ck-mc-fold-front {
+  0%, 33% { transform: scaleY(0.07); }
+  40% { transform: scaleY(1.06); }
+  43%, 100% { transform: scaleY(1); }
+}
+/* rabats : apparaissent à plat vers l'extérieur, puis se ferment l'un après l'autre */
+@keyframes ck-mc-fold-flap-left {
+  0%, 42% { opacity: 0; transform: rotate(-180deg); }
+  44%, 48% { opacity: 1; transform: rotate(-180deg); }
+  55% { transform: rotate(6deg); }
+  58%, 100% { opacity: 1; transform: rotate(0deg); }
+}
+@keyframes ck-mc-fold-flap-right {
+  0%, 44% { opacity: 0; transform: rotate(180deg); }
+  46%, 54% { opacity: 1; transform: rotate(180deg); }
+  61% { transform: rotate(-5deg); }
+  64%, 100% { opacity: 1; transform: rotate(0deg); }
+}
+@keyframes ck-mc-fold-shadow {
+  0% { opacity: 0; }
+  6%, 74% { opacity: 0.12; }
+  78% { opacity: 0.05; }
+  83%, 100% { opacity: 0.12; }
+}
+@keyframes ck-mc-fold-badge {
+  0%, 84% { opacity: 0; transform: scale(0); }
+  93% { opacity: 1; transform: scale(1.18); }
   100% { opacity: 1; transform: scale(1); }
 }
 
