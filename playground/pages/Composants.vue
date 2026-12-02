@@ -10,6 +10,9 @@ const slot = ref('11:00')
 const status = ref<OrderStatus>('pending')
 const sw = ref(true)
 const prepOpen = ref(true)
+// — Mascotte de confirmation —
+const mascot = ref<{ replay: () => void } | null>(null)
+const mascotDone = ref(0)
 // — Admin : onglets, calendrier, créneaux, produits —
 const tabs = [
   { label: 'Commandes', href: '#onglet-commandes', icon: 'list' as const },
@@ -113,6 +116,16 @@ const lines = [
           <template #after-logo><CkBadge tone="accent" size="sm">Admin</CkBadge></template>
           <template #actions><CkButton variant="outline" size="sm" icon="logout" collapse>Se déconnecter</CkButton></template>
         </CkHeader>
+      </div>
+    </section>
+
+    <section><h2 class="sheet__label">Mascotte · commande confirmée</h2>
+      <div class="sheet__frame pg-row">
+        <CkMascotCelebration ref="mascot" :size="120" @done="mascotDone++" />
+        <CkMascotCelebration :size="96" :play="false" />
+        <CkMascotCelebration :size="72" :play="false" loop-idle />
+        <CkButton variant="outline" size="sm" @click="mascot?.replay()">Rejouer</CkButton>
+        <span>Terminée {{ mascotDone }} fois</span>
       </div>
     </section>
 

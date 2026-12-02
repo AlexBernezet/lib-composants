@@ -20,6 +20,7 @@ import CkIcon from './components/CkIcon/CkIcon.vue'
 import CkInfoBox from './components/CkInfoBox/CkInfoBox.vue'
 import CkInput from './components/CkInput/CkInput.vue'
 import CkLogo from './components/CkLogo/CkLogo.vue'
+import CkMascotCelebration from './components/CkMascotCelebration/CkMascotCelebration.vue'
 import CkModal from './components/CkModal/CkModal.vue'
 import CkNavTabs from './components/CkNavTabs/CkNavTabs.vue'
 import CkOrderLines from './components/CkOrderLines/CkOrderLines.vue'
@@ -63,6 +64,7 @@ export * from './components/CkIcon'
 export * from './components/CkInfoBox'
 export * from './components/CkInput'
 export * from './components/CkLogo'
+export * from './components/CkMascotCelebration'
 export * from './components/CkModal'
 export * from './components/CkNavTabs'
 export * from './components/CkOrderLines'
@@ -110,6 +112,7 @@ const components = {
   CkInfoBox,
   CkInput,
   CkLogo,
+  CkMascotCelebration,
   CkModal,
   CkNavTabs,
   CkOrderLines,
@@ -167,6 +170,7 @@ declare module 'vue' {
     CkInfoBox: typeof CkInfoBox
     CkInput: typeof CkInput
     CkLogo: typeof CkLogo
+    CkMascotCelebration: typeof CkMascotCelebration
     CkModal: typeof CkModal
     CkNavTabs: typeof CkNavTabs
     CkOrderLines: typeof CkOrderLines
