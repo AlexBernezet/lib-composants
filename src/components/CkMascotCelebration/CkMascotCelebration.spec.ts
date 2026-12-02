@@ -57,7 +57,7 @@ describe('CkMascotCelebration', () => {
     vi.advanceTimersByTime(1800)
     expect(w.emitted('done')).toHaveLength(2)
   })
-  it('variante box : dessine la boîte et dure 2,8 s', async () => {
+  it('variante box : dessine la boîte et dure 3,4 s', async () => {
     mockReducedMotion(false)
     vi.useFakeTimers()
     const w = mount(CkMascotCelebration, { props: { variant: 'box' } })
@@ -65,9 +65,9 @@ describe('CkMascotCelebration', () => {
     expect(w.classes()).toContain('ck-mascot-celebration--box')
     expect(w.findAll('.ck-mc__flap')).toHaveLength(2)
     expect(w.find('.ck-mc__crumbs').exists()).toBe(false)
-    vi.advanceTimersByTime(1800)
+    vi.advanceTimersByTime(3399)
     expect(w.emitted('done')).toBeUndefined()
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(1)
     expect(w.emitted('done')).toHaveLength(1)
   })
 })
