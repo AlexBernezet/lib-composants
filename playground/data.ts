@@ -22,12 +22,15 @@ export interface Flavor {
   weightG?: number
 }
 
+// Préfixe de base de Vite : '/' en local, '/lib-composants/' sur GitHub Pages.
+const photo = (name: string) => `${import.meta.env.BASE_URL}photos/${name}.png`
+
 export const flavors: Flavor[] = [
-  { id: 'classique', name: 'Le Classique', description: 'Beurre noisette, pépites de chocolat noir 70 %, cœur moelleux.', price: { amountCents: 350 }, image: '/photos/classique.png' },
-  { id: 'eclats', name: 'Gros éclats & fleur de sel', description: 'Éclats de chocolat noir concassés à la main, fleur de sel de Guérande.', price: { amountCents: 400 }, image: '/photos/eclats.png' },
-  { id: 'triple', name: 'Triple chocolat', description: 'Pâte cacao, chocolat noir, au lait et blanc. Pour les inconditionnels.', price: { amountCents: 420 }, image: '/photos/triple.png' },
-  { id: 'avoine', name: 'Avoine & raisins', description: 'Flocons d’avoine, raisins blonds, cannelle et sucre muscovado.', price: { amountCents: 350 }, image: '/photos/avoine.png' },
-  { id: 'vanille', name: 'Vanille & vermicelles', description: 'Vanille de Madagascar et vermicelles multicolores.', price: { amountCents: 350 }, image: '/photos/vanille.png', soldOut: true },
+  { id: 'classique', name: 'Le Classique', description: 'Beurre noisette, pépites de chocolat noir 70 %, cœur moelleux.', price: { amountCents: 350 }, image: photo('classique') },
+  { id: 'eclats', name: 'Gros éclats & fleur de sel', description: 'Éclats de chocolat noir concassés à la main, fleur de sel de Guérande.', price: { amountCents: 400 }, image: photo('eclats') },
+  { id: 'triple', name: 'Triple chocolat', description: 'Pâte cacao, chocolat noir, au lait et blanc. Pour les inconditionnels.', price: { amountCents: 420 }, image: photo('triple') },
+  { id: 'avoine', name: 'Avoine & raisins', description: 'Flocons d’avoine, raisins blonds, cannelle et sucre muscovado.', price: { amountCents: 350 }, image: photo('avoine') },
+  { id: 'vanille', name: 'Vanille & vermicelles', description: 'Vanille de Madagascar et vermicelles multicolores.', price: { amountCents: 350 }, image: photo('vanille'), soldOut: true },
 ]
 
 export const days: DateTabItem[] = [
