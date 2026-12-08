@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue'
 import { ICONS, type CalendarDay, type IconName, type OrderStatus } from '@/index'
 import { days, flavors, footer, links, prep, slots, steps } from '../data'
+import { CkRichTextEditor } from '@/rich-text-editor'
 
 const iconNames = Object.keys(ICONS) as IconName[]
 const qty = reactive<Record<string, number>>({ classique: 0, eclats: 2 })
@@ -52,6 +53,50 @@ const filters = [{ value: 'all', label: 'Toutes · 5' }, { value: 'on', label: '
 const onSale = reactive<Record<string, boolean>>({ classique: true, triple: true, vanille: false })
 const editing = ref('triple')
 const allergens = reactive<Record<string, boolean>>({ Gluten: true, Œufs: true, Lait: true, Soja: true, 'Fruits à coque': false, Sésame: false })
+
+// — Site freelance : vitrine, études de cas, admin —
+const codeSample = `export function creneauxLibres(jour: Date) {
+  // une fournée = un créneau de 30 minutes
+  return fournees.filter((f) => f.places > 0 && f.jour === jour)
+}
+await api.reserver({ boite, creneau: 'samedi 10h30' })`
+const projectType = ref('vitrine')
+const projectTypes = [
+  { value: 'vitrine', label: 'Site vitrine' },
+  { value: 'ecommerce', label: 'E-commerce' },
+  { value: 'app', label: 'Application web ou mobile' },
+  { value: 'mesure', label: 'Développement sur mesure' },
+  { value: 'inconnu', label: 'Je ne sais pas encore' },
+]
+const facts = [
+  { label: 'Type', value: 'Sur mesure' },
+  { label: 'Durée', value: '6 semaines' },
+  { label: 'Stack', value: 'vue · typescript · supabase', mono: true },
+  { label: 'En ligne', value: 'exemple.fr', href: 'https://example.com' },
+]
+const proseHtml = '<h2>Le besoin</h2><p>Un site de <strong>commande en ligne</strong> simple à gérer, rapide sur mobile.</p><h3>Ce que j’ai fait</h3><ul><li>Créneaux de retrait</li><li>Admin à double authentification</li></ul><p>Le code reste <code>lisible</code> et <a href="#">documenté</a>.</p><blockquote><p>Livrer bien plutôt que vite.</p></blockquote>'
+const adminItems = [
+  { label: 'Études de cas', href: '#etudes' },
+  { label: 'Demandes de devis', href: '#demandes', count: 2 },
+  { label: 'Journal', href: '#journal' },
+  { label: 'Réglages', href: '#reglages' },
+]
+const caseColumns = [
+  { key: 'title', label: 'Projet', width: '40%' },
+  { key: 'type', label: 'Type' },
+  { key: 'status', label: 'Statut' },
+  { key: 'updated', label: 'Mise à jour' },
+  { key: 'actions', label: 'Actions', align: 'end' as const, hideLabel: true },
+]
+const caseRows = [
+  { id: 1, title: 'Projet phare', slug: '/realisations/projet-phare', type: 'Sur mesure', published: true, updated: '12 nov.' },
+  { id: 2, title: 'Nouvelle étude', slug: '/realisations/nouvelle-etude', type: 'Site vitrine', published: false, updated: '3 déc.' },
+]
+const rteHtml = ref('<p>Parcours de <strong>commande en ligne</strong> avec créneaux de retrait.</p><ul><li><p>Admin à double authentification</p></li><li><p>Emails automatiques</p></li></ul>')
+const cover = ref<File | string | null>(null)
+const seoTitle = ref('Site de commande pour une pâtisserie artisanale')
+const seoDescription = ref('')
+const snippet = ref('const total = lignes.reduce((s, l) => s + l.prix, 0)')
 
 const lines = [
   { name: 'Le Classique', quantity: 4, unitPrice: { amountCents: 350 } },
@@ -233,6 +278,112 @@ const lines = [
         </div>
       </div>
     </section>
+
+    <h2 class="sheet__part">Site freelance</h2>
+
+    <section><h2 class="sheet__label">Extrait de code (four éteint) · Cadre de navigateur</h2>
+      <div class="sheet__frame sheet__two">
+        <CkCodeBlock :code="codeSample" filename="creneaux.ts" show-tabs />
+        <div class="pg-row sheet__frames">
+          <CkBrowserFrame src="" alt="" url="exemple.fr"><span class="sheet__stripes" /></CkBrowserFrame>
+          <CkBrowserFrame src="" alt="" device="phone"><span class="sheet__stripes" /></CkBrowserFrame>
+        </div>
+      </div>
+    </section>
+
+    <section><h2 class="sheet__label">Cartes de réalisation : featured · compact · placeholder</h2>
+      <div class="sheet__frame pg-stack">
+        <CkCaseCard
+          variant="featured"
+          title="Projet phare"
+          href="#"
+          tag="Projet phare · e-commerce"
+          summary="Commande en ligne avec créneaux de retrait, admin à double authentification et emails automatiques."
+          :stack="['vue', 'typescript', 'supabase']"
+          url="exemple.fr"
+        />
+        <div class="sheet__two">
+          <CkCaseCard title="Nom du projet" href="#" summary="Site vitrine · une ligne de résultat" />
+          <CkCaseCard variant="placeholder" title="Prochaine réalisation" />
+        </div>
+      </div>
+    </section>
+
+    <section><h2 class="sheet__label">Bandeau d’appel · Citation</h2>
+      <div class="sheet__frame pg-stack">
+        <CkCtaBand
+          title="Je prends peu de projets à la fois"
+          text="Chaque projet est planifié avec vous dès le départ, pour livrer bien plutôt que vite."
+          cta-label="Réserver un appel de 30 min"
+          cta-href="#"
+          rounded
+        />
+        <CkQuote quote="Un site rapide, clair et facile à faire vivre, c’est ce qui fait revenir vos clients." author="Votre développeur" />
+      </div>
+    </section>
+
+    <section><h2 class="sheet__label">Fiche de projet · Texte riche rendu</h2>
+      <div class="sheet__frame pg-stack">
+        <CkFactGrid :items="facts" />
+        <CkProse :html="proseHtml" />
+      </div>
+    </section>
+
+    <section><h2 class="sheet__label">Formulaire : liste déroulante · compteur · variante code · statuts</h2>
+      <div class="sheet__frame sheet__grid">
+        <CkSelect v-model="projectType" :options="projectTypes" label="Type de projet" />
+        <CkSelect model-value="" :options="projectTypes" label="Budget" placeholder="Choisir…" optional />
+        <CkSelect model-value="" :options="projectTypes" label="Délai" error="Choisissez un délai." />
+        <CkInput v-model="seoTitle" label="Titre pour Google" hint="Laissé vide, le titre de l’étude est repris" :maxlength="60" show-count soft-limit />
+        <CkTextarea v-model="seoDescription" label="Description pour Google" :maxlength="160" show-count soft-limit :rows="3" />
+        <CkTextarea v-model="snippet" label="Extrait de code" variant="code" :rows="4" />
+        <div class="pg-row">
+          <CkStatusBadge tone="brand" label="Publiée" />
+          <CkStatusBadge label="Brouillon" />
+          <CkStatusBadge tone="info" label="Nouvelle" />
+          <CkStatusBadge tone="warning" label="En cours" />
+          <CkStatusBadge status="ready" />
+        </div>
+        <div class="pg-row"><CkLogo mark="code" name="Mon studio" /><CkLogo mark="code" icon-only name="Mon studio" /></div>
+      </div>
+    </section>
+
+    <section><h2 class="sheet__label">Admin : menu latéral · tableau</h2>
+      <div class="sheet__frame sheet__admin">
+        <CkSidebarNav :items="adminItems" current="#etudes" title="Admin" label="Administration" :footer-link="{ label: '← Voir le site', href: '#' }">
+          <template #header><CkLogo mark="code" name="Admin" tone="light" /></template>
+        </CkSidebarNav>
+        <CkDataTable :columns="caseColumns" :rows="caseRows" row-key="id" caption="Études de cas">
+          <template #cell-title="{ row }">
+            <strong>{{ row.title }}</strong><br /><code class="sheet__mono">{{ row.slug }}</code>
+          </template>
+          <template #cell-status="{ row }">
+            <CkStatusBadge v-if="row.published" tone="brand" label="Publiée" :dot="false" size="md" />
+            <CkStatusBadge v-else label="Brouillon" :dot="false" size="md" />
+          </template>
+          <template #cell-actions><CkButton variant="outline" size="sm">Modifier</CkButton></template>
+        </CkDataTable>
+      </div>
+    </section>
+
+    <section><h2 class="sheet__label">Admin : éditeur riche · dépôt d’image · aperçu Google</h2>
+      <div class="sheet__frame sheet__two">
+        <div class="pg-stack">
+          <CkRichTextEditor v-model="rteHtml" label="Ce que j’ai fait" placeholder="Décrivez le travail réalisé…" />
+          <CkFileDrop v-model="cover" label="Capture principale" ratio="16/10" :max-size-mb="5" />
+        </div>
+        <div class="pg-stack">
+          <CkSerpPreview
+            :title="seoTitle"
+            :description="seoDescription"
+            url="https://exemple.fr/realisations/projet-phare"
+            fallback-title="Projet phare"
+            fallback-description="Comment j’ai conçu un site de commande en ligne : créneaux de retrait, admin, pages rapides."
+          />
+          <CkFileDrop model-value="" label="Image de partage" hint="1200 × 630 px conseillé" />
+        </div>
+      </div>
+    </section>
   </CkContainer>
   <CkFooter v-bind="footer" :links="[{ label: 'Nos cookies', href: '#' }, { label: 'FAQ', href: '#' }]" :bottom-links="[{ label: 'Mentions légales', href: '#' }]" />
 </template>
@@ -253,6 +404,13 @@ const lines = [
 .sheet__icons span { display: inline-grid; justify-items: center; gap: 4px; width: 5.5rem; color: var(--ck-color-text); }
 .sheet__tabs { margin: calc(-1 * var(--ck-space-4)) calc(-1 * var(--ck-space-4)) 0; overflow: hidden; border-radius: var(--ck-radius-lg) var(--ck-radius-lg) 0 0; }
 .sheet__link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ck-color-caramel-700); font-weight: var(--ck-font-weight-semibold); text-decoration: none; }
+.sheet__part { margin: var(--ck-space-6) 0 0; font-family: var(--ck-font-display); font-size: var(--ck-font-size-2xl); }
+.sheet__frames { align-items: flex-start; }
+.sheet__frames > .ck-browser-frame--desktop { flex: 1 1 16rem; }
+.sheet__frames > .ck-browser-frame--phone { width: 9rem; }
+.sheet__stripes { display: block; width: 100%; height: 100%; background: repeating-linear-gradient(135deg, var(--ck-color-sand-100) 0 14px, var(--ck-color-sand-250) 14px 28px); }
+.sheet__admin { display: grid; gap: var(--ck-space-4); align-items: start; }
+.sheet__mono { color: var(--ck-color-text-muted); font-family: var(--ck-font-mono); font-size: var(--ck-font-size-sm); }
 .sheet__icons small { color: var(--ck-color-text-muted); font-size: 11px; }
 @media (min-width: 768px) {
   .sheet__frame { padding: var(--ck-space-5); }
@@ -260,5 +418,6 @@ const lines = [
   .sheet__two { grid-template-columns: 1fr 1fr; }
   .sheet__steps { grid-template-columns: repeat(3, 1fr); }
   .sheet__stats { grid-template-columns: repeat(4, 1fr); }
+  .sheet__admin { grid-template-columns: 16rem 1fr; align-items: stretch; }
 }
 </style>

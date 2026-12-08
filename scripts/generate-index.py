@@ -1,7 +1,9 @@
 # Régénère src/index.ts à partir des dossiers src/components/Ck* : python3 scripts/generate-index.py .
 import os, sys
 root = sys.argv[1]
-comps = sorted(d for d in os.listdir(f'{root}/src/components') if d.startswith('Ck'))
+# Composants à dépendance optionnelle, exportés par une entrée séparée (src/rich-text-editor.ts) et non par l'index.
+SEPARATE_ENTRY = {'CkRichTextEditor'}
+comps = sorted(d for d in os.listdir(f'{root}/src/components') if d.startswith('Ck') and d not in SEPARATE_ENTRY)
 out = ["import type { App, Plugin } from 'vue'", "import './styles/index.css'", ""]
 out += [f"import {c} from './components/{c}/{c}.vue'" for c in comps] + [""]
 out += [f"export * from './components/{c}'" for c in comps]

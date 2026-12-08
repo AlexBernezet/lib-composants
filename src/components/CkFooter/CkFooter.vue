@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { NavLink } from '../../types'
 
 export interface CkFooterProps {
   name?: string
   tagline?: string
-  /** Lignes de l'adresse / horaires de retrait. */
+  /** Lignes de l'adresse / horaires de retrait. Alias générique : `infoLines`. */
   pickupLines?: string[]
+  /** Lignes de la colonne d'informations (adresse, zone d'intervention…). Prioritaire sur `pickupLines`. */
+  infoLines?: string[]
+  /** Titre de la colonne d'informations (« Retrait » par défaut). */
+  infoTitle?: string
   email?: string
   /** Lignes complémentaires du bloc contact (ex. moyens de paiement). */
   contactLines?: string[]
@@ -15,14 +20,17 @@ export interface CkFooterProps {
   bottomLinks?: NavLink[]
 }
 
-withDefaults(defineProps<CkFooterProps>(), {
+const props = withDefaults(defineProps<CkFooterProps>(), {
   name: 'Alexander Pâtisserie',
   tagline: 'Cookies artisanaux du weekend',
   pickupLines: () => [],
+  infoTitle: 'Retrait',
   contactLines: () => [],
   links: () => [],
   bottomLinks: () => [],
 })
+
+const infoRows = computed(() => props.infoLines ?? props.pickupLines)
 </script>
 
 <template>
@@ -33,9 +41,9 @@ withDefaults(defineProps<CkFooterProps>(), {
         <p class="ck-footer__text">{{ tagline }}</p>
       </div>
       <!-- Nom, adresse, horaires (NAP) : un seul bloc <address>, identique sur tout le site. -->
-      <address v-if="pickupLines.length" class="ck-footer__col ck-footer__address">
-        <p class="ck-footer__title">Retrait</p>
-        <p v-for="line in pickupLines" :key="line" class="ck-footer__text">{{ line }}</p>
+      <address v-if="infoRows.length" class="ck-footer__col ck-footer__address">
+        <p class="ck-footer__title">{{ infoTitle }}</p>
+        <p v-for="line in infoRows" :key="line" class="ck-footer__text">{{ line }}</p>
       </address>
       <div v-if="email || contactLines.length" class="ck-footer__col">
         <p class="ck-footer__title">Contact</p>

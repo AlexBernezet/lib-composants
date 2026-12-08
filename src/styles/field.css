@@ -58,3 +58,23 @@ textarea.ck-field__input {
 .ck-field--invalid .ck-field__control { border-color: var(--ck-color-danger); }
 .ck-field--invalid .ck-field__control:focus-within { box-shadow: 0 0 0 3px var(--ck-color-danger-bg); }
 .ck-field--disabled .ck-field__control { background: var(--ck-color-sand-100); opacity: 0.7; }
+
+/* Compteur de caractères (showCount) : message à gauche, compteur aligné à droite. */
+.ck-field__footer { display: flex; align-items: baseline; gap: var(--ck-space-3); }
+.ck-field__footer > .ck-field__message:first-child:not(.ck-field__count) { flex: 1; }
+.ck-field__count { margin-left: auto; flex: none; font-variant-numeric: tabular-nums; }
+.ck-field__count--over { color: var(--ck-color-danger); font-weight: var(--ck-font-weight-semibold); }
+.ck-field:has(.ck-field__count--over) .ck-field__control { border-color: var(--ck-color-danger); }
+
+/* CkTextarea variant="code" : thème « four éteint ». */
+.ck-field--code .ck-field__control { background: var(--ck-color-oven-bg); border-color: var(--ck-color-oven-bg); }
+.ck-field--code .ck-field__input {
+  color: var(--ck-color-oven-text);
+  caret-color: var(--ck-color-oven-keyword);
+  font-family: var(--ck-font-mono);
+  font-size: var(--ck-font-size-sm);
+  line-height: 1.7;
+  tab-size: 2;
+}
+.ck-field--code .ck-field__input::placeholder { color: var(--ck-color-oven-comment); }
+.ck-field--code.ck-field--disabled .ck-field__control { background: var(--ck-color-oven-bg); }

@@ -39,6 +39,22 @@
   --ck-color-info: #1e4f8a;
   --ck-color-info-bg: #e0ecfa;
 
+  /* — Thème « four éteint » (extraits de code, un seul visuel sombre par page) — */
+  --ck-color-oven-bg: #1f130c;
+  --ck-color-oven-text: #e9d9c6;
+  --ck-color-oven-keyword: var(--ck-color-caramel-500);
+  --ck-color-oven-string: #c9d79a;
+  --ck-color-oven-comment: #a99484;
+  --ck-color-oven-tab: var(--ck-color-cocoa-700);
+
+  /* — Texte secondaire sur fond cacao (bandeaux, menu admin) — */
+  --ck-color-text-on-dark-muted: #e6d4c2;
+
+  /* — Aperçu de résultat de recherche (CkSerpPreview) — */
+  --ck-color-serp-url: #3a6417;
+  --ck-color-serp-title: #1d4ea3;
+  --ck-color-serp-text: #4a4440;
+
   /* — Rôles sémantiques (utilisés par les composants) — */
   --ck-color-bg: var(--ck-color-cream);
   --ck-color-surface: var(--ck-color-paper);
@@ -61,8 +77,9 @@
   --ck-color-focus: var(--ck-color-caramel-600);
   --ck-color-focus-ring: var(--ck-color-caramel-100);
 
-  /* — Typographie — Fraunces (titres) + DM Sans (texte), voir README pour le chargement. */
+  /* — Typographie — Fraunces (titres) + DM Sans (texte) + DM Mono (code), voir README pour le chargement. */
   --ck-font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --ck-font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ck-font-sans: 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ck-font-size-xs: 0.75rem; /* 12 */
   --ck-font-size-sm: 0.875rem; /* 14 */

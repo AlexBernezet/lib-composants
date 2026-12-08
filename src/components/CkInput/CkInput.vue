@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useAttrs, useId } from 'vue'
 import type { Size } from '../../types'
+import { useCharCount } from '../../composables/useCharCount'
 
 export interface CkInputProps {
   label?: string
@@ -17,6 +18,12 @@ export interface CkInputProps {
   autocomplete?: string
   /** Affiche « (facultatif) » après le libellé. */
   optional?: boolean
+  /** Nombre maximal de caractères (bloque la saisie, sauf avec softLimit). */
+  maxlength?: number
+  /** Affiche le compteur « 47 / 60 » sous le champ. */
+  showCount?: boolean
+  /** Limite souple : la saisie peut dépasser maxlength, le compteur passe alors en erreur. */
+  softLimit?: boolean
 }
 
 const props = withDefaults(defineProps<CkInputProps>(), {
@@ -38,10 +45,12 @@ const fieldAttrs = computed(() => {
 
 const autoId = useId()
 const inputId = computed(() => props.id ?? `ck-input-${autoId}`)
+const count = useCharCount(model, () => props)
 const describedBy = computed(() => {
   const ids: string[] = []
   if (props.error) ids.push(`${inputId.value}-error`)
   else if (props.hint) ids.push(`${inputId.value}-hint`)
+  if (count.visible.value) ids.push(`${inputId.value}-count`)
   return ids.length ? ids.join(' ') : undefined
 })
 </script>
@@ -64,14 +73,23 @@ const describedBy = computed(() => {
         :required="required"
         :disabled="disabled"
         :autocomplete="autocomplete"
-        :aria-invalid="error ? true : undefined"
+        :maxlength="count.nativeMaxlength.value"
+        :aria-invalid="error || count.over.value ? true : undefined"
         :aria-describedby="describedBy"
       />
       <span v-if="$slots.suffix" class="ck-field__affix"><slot name="suffix" /></span>
     </div>
-    <p v-if="error" :id="`${inputId}-error`" class="ck-field__message ck-field__message--error" role="alert">
-      {{ error }}
-    </p>
-    <p v-else-if="hint" :id="`${inputId}-hint`" class="ck-field__message">{{ hint }}</p>
+    <div v-if="count.visible.value" class="ck-field__footer">
+      <p v-if="error" :id="`${inputId}-error`" class="ck-field__message ck-field__message--error" role="alert">{{ error }}</p>
+      <p v-else-if="hint" :id="`${inputId}-hint`" class="ck-field__message">{{ hint }}</p>
+      <p :id="`${inputId}-count`" class="ck-field__message ck-field__count" :class="{ 'ck-field__count--over': count.over.value }">{{ count.text.value }}</p>
+      <span class="ck-visually-hidden" aria-live="polite">{{ count.liveText.value }}</span>
+    </div>
+    <template v-else>
+      <p v-if="error" :id="`${inputId}-error`" class="ck-field__message ck-field__message--error" role="alert">
+        {{ error }}
+      </p>
+      <p v-else-if="hint" :id="`${inputId}-hint`" class="ck-field__message">{{ hint }}</p>
+    </template>
   </div>
 </template>
