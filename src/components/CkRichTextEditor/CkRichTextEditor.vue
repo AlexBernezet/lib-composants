@@ -115,7 +115,7 @@ type Action = 'bold' | 'italic' | 'heading' | 'bulletList' | 'link'
 const actions: { name: Action; text: string; label: string; shortcut?: string }[] = [
   { name: 'bold', text: 'G', label: 'Gras', shortcut: 'Control+B' },
   { name: 'italic', text: 'I', label: 'Italique', shortcut: 'Control+I' },
-  { name: 'heading', text: 'H3', label: 'Intertitre' },
+  { name: 'heading', text: 'Intertitre', label: 'Intertitre' },
   { name: 'bulletList', text: '•≡', label: 'Liste à puces', shortcut: 'Control+Shift+8' },
   { name: 'link', text: 'Lien', label: 'Lien', shortcut: 'Control+K' },
 ]

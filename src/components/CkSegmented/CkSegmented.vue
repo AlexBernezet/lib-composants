@@ -12,8 +12,10 @@ export interface SegmentedOption<V extends string | number = string> {
  */
 export interface CkSegmentedProps<V extends string | number = string> {
   options: SegmentedOption<V>[]
-  /** Nom accessible du groupe. */
-  label: string
+  /** Nom accessible du groupe (ignoré si labelledby est fourni). */
+  label?: string
+  /** id d'un titre visible qui nomme déjà le groupe (legend, intertitre) : évite une double annonce. */
+  labelledby?: string
   variant?: 'segmented' | 'pills'
   /** Occupe toute la largeur, options de même taille (segmented). */
   block?: boolean
@@ -26,7 +28,7 @@ const groupName = props.name ?? `ck-seg-${useId()}`
 </script>
 
 <template>
-  <div class="ck-segmented" :class="[`ck-segmented--${variant}`, { 'ck-segmented--block': block }]" role="radiogroup" :aria-label="label">
+  <div class="ck-segmented" :class="[`ck-segmented--${variant}`, { 'ck-segmented--block': block }]" role="radiogroup" :aria-label="labelledby ? undefined : label" :aria-labelledby="labelledby">
     <label v-for="o in options" :key="o.value" class="ck-segmented__option" :class="{ 'ck-segmented__option--on': model === o.value }">
       <input v-model="model" class="ck-visually-hidden" type="radio" :name="groupName" :value="o.value" />
       <span>{{ o.label }}</span>

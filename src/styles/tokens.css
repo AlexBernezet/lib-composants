@@ -12,7 +12,8 @@
   --ck-color-sand-250: #f6eddf; /* créneau complet */
   --ck-color-sand-300: #efe3d2; /* bordures discrètes */
   --ck-color-sand-400: #e7d6bf; /* bordures */
-  --ck-color-sand-500: #dcc5a6; /* bordure des champs */
+  --ck-color-sand-500: #dcc5a6; /* survols, pastilles décoratives */
+  --ck-color-sand-700: #9a8062; /* bordure des champs : 3:1 sur crème, papier et sable (WCAG 1.4.11) */
 
   --ck-color-cocoa-900: #2e1c12; /* texte */
   --ck-color-cocoa-800: #3b2418; /* boutons, bandeaux sombres */
@@ -65,7 +66,7 @@
   --ck-color-text-on-dark: var(--ck-color-cream);
   --ck-color-border: var(--ck-color-sand-400);
   --ck-color-border-subtle: var(--ck-color-sand-300);
-  --ck-color-border-field: var(--ck-color-sand-500);
+  --ck-color-border-field: var(--ck-color-sand-700);
   --ck-color-primary: var(--ck-color-cocoa-800);
   --ck-color-primary-hover: var(--ck-color-cocoa-700);
   --ck-color-primary-contrast: var(--ck-color-cream);
