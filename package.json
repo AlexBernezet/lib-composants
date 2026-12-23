@@ -47,6 +47,7 @@
     "typecheck": "vue-tsc -p tsconfig.app.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "prepare": "vite build && vite build --config vite.rich-text-editor.config.ts",
     "prepublishOnly": "npm test && npm run build"
   },
   "peerDependencies": {
